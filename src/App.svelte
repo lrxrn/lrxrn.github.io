@@ -1,6 +1,7 @@
 <script>
   import AsciiBackground from './components/AsciiBackground.svelte';
   import WAIU from './components/WAIU.svelte';
+  import ServiceStatus from './components/ServiceStatus.svelte';
   import Hero from './sections/Hero.svelte';
   import Stack from './sections/Stack.svelte';
   import Work from './sections/Work.svelte';
@@ -13,6 +14,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <AsciiBackground />
 <WAIU />
+<ServiceStatus />
 
 <main id="main" tabindex="-1">
   <Hero />

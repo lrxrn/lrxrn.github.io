@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status widget prototypes</title>
+<style>
+  .sea-bg { position: fixed; inset: 0; opacity: var(--sea-opacity); }
+  .panel { position: fixed; z-index: 50; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .panel div { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); }
+  .panel button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 12px var(--mono); cursor: pointer; }
+  .panel button[aria-pressed=true] { background: var(--violet); color: var(--on-violet); }
+  main.demo { padding-top: 180px; }
+  main.demo footer { font: 13px var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+
+  /* shared: a link to the status page, coloured by --c */
+  .st { --c: var(--offline); display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font: 12px var(--mono); color: var(--fg); text-decoration: none; }
+  .st[data-state=operational] { --c: var(--online); }
+  .st[data-state=partial_outage], .st[data-state=major_outage] { --c: var(--dnd); }
+  .st[data-state=maintenance] { --c: var(--idle); }
+  .st .mark { flex: none; display: grid; place-items: center; width: 42px; height: 42px; }
+  .st .mark::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .st .label { white-space: nowrap; }
+  .corner { position: fixed; z-index: 40; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+
+  /* A and B: quiet while all is well (label on hover/focus), spoken out loud when it is not */
+  .quiet .label { max-width: 0; overflow: hidden; opacity: 0; transition: opacity 160ms var(--ease-out); }
+  .quiet:not([data-state=operational]) .label, .quiet:focus-visible .label { max-width: none; opacity: 1; padding-right: 16px; }
+  @media (hover: hover) { .quiet:hover .label { max-width: none; opacity: 1; padding-right: 16px; } }
+  .orb canvas { pointer-events: none; }
+  .orb.drawn .mark::before { display: none; }
+  .orb .mark { position: relative; }
+  .orb .mark span { position: absolute; inset: 3px; }
+
+  /* C: beam pill, label always shown */
+  .beam { position: fixed; padding-right: 18px; isolation: isolate; }
+
+  /* narrow screens: dot only, so it never meets the activity pill; the label stays for screen readers */
+  @media (max-width: 640px) {
+    .corner .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .corner { padding: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .quiet .label { transition: none; } }
+
+  /* stand-in for the real activity pill, to check the two never collide */
+  .waiu { position: fixed; z-index: 39; right: 1rem; bottom: 1rem; width: 280px; max-width: calc(100vw - 2rem); height: 60px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font: 12px var(--mono); }
+  @media (max-width: 640px) { .waiu { width: 60px; font-size: 10px; } }
+</style>
+</head>
+<body>
+<div class="sea-bg" aria-hidden="true"></div>
+
+<nav class="panel" aria-label="Prototype controls">
+  <div id="variants"></div>
+  <div id="states"></div>
+  <div><button id="theme">theme</button><button id="pill" aria-pressed="true">activity pill</button></div>
+</nav>
+
+<main class="demo">
+  <section>
+    <h2>Work</h2>
+    <p class="row"><span><b>Sample project</b><span>Placeholder row behind the widget</span></span></p>
+    <p class="row"><span><b>Another project</b><span>Scroll to the end to check the footer</span></span></p>
+    <p class="row"><span><b>A third one</b><span>Nothing here is real content</span></span></p>
+  </section>
+  <footer><span>© lrxrn (Meesum Ahmed) · Privacy</span></footer>
+</main>
+
+<div id="host"></div>
+<div class="waiu">activity</div>
+
+<script type="module">
+  import '/src/styles/global.css';
+  const kit = () => import('asciify-engine/kit');
+
+  const LABELS = {
+    operational: 'Everything is working',
+    partial_outage: 'Some systems are having issues',
+    major_outage: 'Major outage in progress',
+    maintenance: 'Under maintenance',
+    unknown: 'Status is unknown',
+  };
+  const VARIANTS = { dot: 'A dot', orb: 'B ascii orb', beam: 'C ascii beam', footer: 'D footer decode' };
+  const q = new URLSearchParams(location.search);
+  let variant = q.get('v') in VARIANTS ? q.get('v') : 'orb';
+  let state = q.get('s') ?? 'operational';
+  let el, fx, dead = () => {};
+
+  const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  async function live() {
+    try {
+      const res = await fetch('https://status.lrxrn.dev/api/v1/public/status', { signal: AbortSignal.timeout(5000) });
+      if (!res.ok) throw new Error(res.status);
+      const s = (await res.json()).banner.status;
+      return s in LABELS ? s : 'unknown';
+    } catch { return 'unknown'; } // never claim "working" after a failed request
+  }
+
+  async function render() {
+    dead(); fx?.destroy(); fx = null; el?.remove();
+    let gone = false; dead = () => { gone = true; };
+    const s = state === 'live' ? await live() : state;
+    if (gone) return;
+    el = document.createElement('a');
+    el.href = 'https://status.lrxrn.dev';
+    el.dataset.state = s;
+    el.className = 'st ' + { dot: 'corner quiet', orb: 'corner quiet orb', beam: 'corner beam', footer: '' }[variant];
+    el.setAttribute('aria-label', `${LABELS[s]}. Open the status page`);
+    el.innerHTML = `<span class="mark" aria-hidden="true">${variant === 'orb' ? '<span></span>' : ''}</span><span class="label">${LABELS[s]}</span>`;
+    document.querySelector(variant === 'footer' ? 'main footer' : '#host').append(el);
+
+    if (variant === 'dot') return;
+    try {
+      const k = await kit();
+      if (gone) return;
+      const colour = token({ operational: '--online', partial_outage: '--dnd', major_outage: '--dnd', maintenance: '--idle', unknown: '--offline' }[s]);
+      if (variant === 'orb') {
+        fx = k.statusOrb(el.querySelector('.mark span'), { colors: { success: colour, warning: colour, error: colour }, ink: colour, look: { cellSize: 3 }, lazy: false });
+        if (!fx.supported) return;
+        el.classList.add('drawn');
+        fx[{ operational: 'success', partial_outage: 'warning', major_outage: 'error', maintenance: 'warning', unknown: 'idle' }[s]]();
+      } else if (variant === 'beam') {
+        // still ring when fine, turning beam when something needs a look
+        fx = k.beam(el, { palette: [colour, colour], mode: s === 'operational' || s === 'unknown' ? 'pulse' : 'rotate', speed: s === 'major_outage' ? 1.6 : 1, depth: 10 });
+      } else {
+        fx = k.decode(el.querySelector('.label'), { trigger: 'visible', settle: 'text', scramble: true });
+      }
+    } catch (e) { console.warn(e); } // the plain dot and text remain
+  }
+
+  function group(id, entries, get, set) {
+    const box = document.getElementById(id);
+    for (const [key, text] of entries) {
+      const b = Object.assign(document.createElement('button'), { textContent: text });
+      b.setAttribute('aria-pressed', key === get());
+      b.onclick = () => { set(key); for (const o of box.children) o.setAttribute('aria-pressed', o === b); render(); };
+      box.append(b);
+    }
+  }
+  group('variants', Object.entries(VARIANTS), () => variant, v => variant = v);
+  group('states', [...Object.keys(LABELS).map(k => [k, k.replace('_', ' ')]), ['live', 'live']], () => state, v => state = v);
+  document.getElementById('theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; render(); };
+  document.getElementById('pill').onclick = e => { const p = document.querySelector('.waiu'); p.hidden = !p.hidden; p.style.display = p.hidden ? 'none' : ''; e.target.setAttribute('aria-pressed', !p.hidden); };
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  render();
+
+  kit().then(({ ocean }) => ocean(document.querySelector('.sea-bg'), {
+    creatures: [{ kind: 'shark' }, { kind: 'manta' }, { kind: 'school', count: 22 }],
+    palette: { fish: '--ascii-ink', school: '--ascii-ink', shark: '--iris', manta: '--teal' },
+    ink: '--ascii-ink', depth: 0.8, label: 'A quiet sea of fish',
+  })).catch(() => {});
+</script>
+</body>
+</html>
