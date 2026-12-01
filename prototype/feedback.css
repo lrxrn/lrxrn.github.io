@@ -16,6 +16,10 @@ input:hover, textarea:hover { border-color: var(--violet); }
 .who { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .send { min-height: 44px; min-width: 96px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--violet); color: var(--on-violet); font: 600 13px var(--mono); cursor: pointer; transition: transform 120ms var(--ease-out); }
 .send:active { transform: scale(.97); }
+.send[data-state=error] { background: var(--coral-text); }
+.blocked { font: 12px/1.6 var(--mono); color: var(--coral-text); }
+.blocked a { display: inline-flex; align-items: center; min-height: 44px; }
+.blocked a:hover { color: var(--coral-text); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .theme { all: unset; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; margin: -12px; }
 summary:focus-visible, .theme:focus-visible { outline: 2px solid var(--violet); }

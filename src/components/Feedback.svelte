@@ -4,6 +4,9 @@
   import { kit } from '../lib/asciify.js';
 
   let form, send, live, ring, label, timer, busy = false;
+  let blocked = $state(false);
+  // assembled here so the address is not in the page source
+  const mail = 'mailto:' + ['me', 'lrxrn.dev'].join('@');
 
   onMount(() => {
     let dead = false;
@@ -30,6 +33,8 @@
     send.setAttribute('aria-disabled', 'true'); // not `disabled`, which would drop keyboard focus
     clearTimeout(timer);
     ring?.reset();
+    blocked = false;
+    delete send.dataset.state;
     show('start', 'sending');
     let ok = false;
     try {
@@ -39,9 +44,11 @@
     ring?.[ok ? 'success' : 'error']();
     show(ok ? 'succeed' : 'fail', ok ? 'sent, thanks' : 'not sent, retry');
     if (ok) form.reset(); // a failed message stays typed
+    blocked = !ok; // stays until the next try
+    if (!label && !ok) send.dataset.state = 'error';
     busy = false;
     send.removeAttribute('aria-disabled');
-    timer = setTimeout(() => { ring?.reset(); show('reset', 'send'); }, 2400);
+    timer = setTimeout(() => { ring?.reset(); delete send.dataset.state; show('reset', 'send'); }, 2400);
   }
 </script>
 
@@ -55,6 +62,7 @@
     </div>
     <p>Sent with this page's address and your browser details. <a href="/privacy/">Privacy</a></p>
     <div><button class="send" bind:this={send}>send</button><span class="sr" bind:this={live} aria-live="polite"></span></div>
+    <div role="alert">{#if blocked}<p class="blocked">Not sent. Your browser or something else blocked it. <a href={mail}>Email me instead</a></p>{/if}</div>
   </form>
 </details>
 
@@ -75,6 +83,11 @@
   p { font-size: 12px; }
   .send { min-height: 44px; min-width: 96px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--violet); color: var(--on-violet); font: 600 13px var(--mono); cursor: pointer; transition: transform 120ms var(--ease-out); }
   .send:active { transform: scale(.97); }
+  /* the state is set by asciify (or by hand without it), so Svelte cannot see it */
+  .send:global([data-state=error]) { background: var(--coral-text); }
+  .blocked { line-height: 1.6; color: var(--coral-text); }
+  .blocked a { display: inline-flex; align-items: center; min-height: 44px; }
+  .blocked a:hover { color: var(--coral-text); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* peeking docks the footer over the sea, with no room for a form */
   :global(html.peek) .feedback { display: none; }
