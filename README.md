@@ -42,14 +42,15 @@ index.html, 404.html      entries (meta, JSON-LD, noscript fallback) ; 404 and p
 src/main.js               mounts App.svelte
 src/App.svelte            skip link, ocean, WAIU pill, status badge, then the sections
 src/sections/             Hero, Stack, Work, Experience, Education, Contact, Footer
-src/components/           AsciiBackground (ocean), NameSwap, Nudge, SectionTitle, Shark, WAIU, ServiceStatus
+src/components/           AsciiBackground (ocean), NameSwap, Nudge, SectionTitle, Shark, WAIU, ServiceStatus, Feedback
 src/stores/               theme (data-theme on <html>), sea (live ocean handle)
-src/lib/                  asciify.js (lazy loader), duration.js (+ test)
+src/lib/                  asciify.js (lazy loader), duration.js (+ test), monitoring.js
 src/styles/global.css     palette tokens, base, shared row/badge classes, glass, print
 src/notfound.js           404 page (asciify notFound field)
 scripts/update-commits.mjs  npm run stats
 public/                   favicons, og.png, robots.txt, sitemap.xml, llms.txt
 privacy/index.html        privacy page (static; keep in sync with any analytics or third party)
+                          errors, performance and page views go to Rustrak (src/lib/monitoring.js, script tag in each entry)
 prototype/                design prototypes (not part of the build)
 ```
 

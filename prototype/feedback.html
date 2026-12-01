@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype: footer feedback</title>
+</head>
+<body>
+<main>
+  <p>Footer prototype. Nothing is sent. Type "fail" as the message to see the failure state.</p>
+  <footer>
+    <details class="seabox">
+      <summary>◠ sea</summary>
+      <div class="chips"><button type="button">shark</button><button type="button">manta</button></div>
+    </details>
+    <details class="seabox">
+      <summary>✎ feedback</summary>
+      <form id="fb">
+        <label>message<textarea name="message" rows="4" maxlength="4096" required></textarea></label>
+        <div class="who">
+          <label>name (optional)<input name="name" autocomplete="name"></label>
+          <label>email (optional)<input name="email" type="email" autocomplete="email"></label>
+        </div>
+        <div class="end"><button class="send">send</button><span class="sr" aria-live="polite"></span></div>
+      </form>
+    </details>
+    <span>© 2026 lrxrn (Meesum Ahmed) · <a href="#">Privacy</a></span>
+    <button class="theme" type="button" aria-label="Toggle theme">◐</button>
+  </footer>
+</main>
+<script type="module" src="./feedback.js"></script>
+</body>
+</html>

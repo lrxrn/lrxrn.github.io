@@ -43,6 +43,8 @@ jobs:
 
       - name: Build with vite
         run: npm run build
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

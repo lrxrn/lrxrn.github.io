@@ -1,6 +1,7 @@
 <script>
   import { toggleTheme } from '../stores/theme.js';
   import { sea } from '../stores/sea.js';
+  import Feedback from '../components/Feedback.svelte';
 
   const MAX = 8; // extra creatures, so it stays a sea
   const kinds = [
@@ -42,6 +43,7 @@
       {#if extra.length}<button type="button" class="clear" onclick={clear}>clear {extra.length}</button>{/if}
     </div>
   </details>
+  <Feedback />
   <span>© {new Date().getFullYear()} lrxrn (Meesum Ahmed) · <a href="/privacy/">Privacy</a></span>
   <button class="theme" onclick={flip} aria-label="Toggle theme">◐</button>
 </footer>

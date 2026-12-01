@@ -93,4 +93,4 @@ main:focus { outline: none; }
 
 /* Let the pointer reach the ocean through empty space; text, links and controls still take it. */
 main { pointer-events: none; }
-main :is(h1, h2, p, a, button, summary, details, ul, pre, .row, .stack, .sea) { pointer-events: auto !important; } /* !important: components use `all: unset`, which would inherit none */
+main :is(h1, h2, p, a, button, summary, details, ul, pre, label, input, textarea, .row, .stack, .sea) { pointer-events: auto !important; } /* !important: components use `all: unset`, which would inherit none */
