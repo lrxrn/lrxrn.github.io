@@ -25,7 +25,7 @@ Everything on the page comes from JSON in `src/data/`.
 | --- | --- | --- |
 | `experience.json` | Experience section | `role`, `org`, `type`, `start` (`YYYY-MM`), `end` (`YYYY-MM` or `null` = current, shows a coral "Present" badge). Durations are computed. |
 | `education.json` | Education section | `degree`, `school`, `start`, `end` (years), `active: true` shows a coral "Year N" badge. |
-| `stack.json` | Stack pills | Groups of `{ name, color }`; `color` is the brand hex used for the pill. Pills shuffle on each load; a group longer than two rows collapses. |
+| `stack.json` | Stack pills | Groups of `{ name, color, info, url }`; `color` is the brand hex used for the pill, `info` and `url` (official site) fill the popover opened by clicking it. Pills shuffle on each load; a group longer than two rows collapses. |
 | `projects.json` | Work section | `name`, `line`, `commits`, `share`, `contributors`, `languages` (top 3, `{ name, pct }`), `repo`, `langRepo`, `url`, `featured`, `hidden`. |
 
 Project rules:
