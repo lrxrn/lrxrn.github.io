@@ -38,15 +38,16 @@ Project rules:
 ## How it is built
 
 ```
-index.html, 404.html      entries (meta, JSON-LD, noscript fallback) ; 404 and privacy/index.html are extra Vite inputs
+index.html, 404.html      entries (meta, JSON-LD, noscript fallback) ; 404, privacy/index.html and np/index.html are extra Vite inputs
 src/main.js               mounts App.svelte
 src/App.svelte            skip link, ocean, WAIU pill, status badge, then the sections
 src/sections/             Hero, Stack, Work, Experience, Education, Contact, Footer
 src/components/           AsciiBackground (ocean), NameSwap, Nudge, SectionTitle, Shark, WAIU, ServiceStatus, Feedback
 src/stores/               theme (data-theme on <html>), sea (live ocean handle)
-src/lib/                  asciify.js (lazy loader), duration.js (+ test), monitoring.js
+src/lib/                  asciify.js (lazy loader), duration.js (+ test), monitoring.js, np.js (now playing feed), lrc.js (lyrics), palette.js (art colours), np.test.js
 src/styles/global.css     palette tokens, base, shared row/badge classes, glass, print
 src/notfound.js           404 page (asciify notFound field)
+src/np.js                 /np entry; src/components/NowPlaying.svelte is the page (Spotify via the waiu Worker, Lanyard fallback, lrclib lyrics). `npm run dev` then /np/?demo, ?demo=paused, ?demo=idle
 scripts/update-commits.mjs  npm run stats
 public/                   favicons, og.png, robots.txt, sitemap.xml, llms.txt
 privacy/index.html        privacy page (static; keep in sync with any analytics or third party)

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Privacy | Meesum (lrxrn)</title>
+    <title>Privacy | lrxrn</title>
     <meta name="description" content="What lrxrn.dev does and does not collect about visitors." />
     <meta name="theme-color" content="#FAF9FC" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0D0B14" media="(prefers-color-scheme: dark)" />
@@ -17,7 +17,7 @@
     <main class="doc">
       <p><a href="/">← lrxrn.dev</a></p>
       <h1>Privacy</h1>
-      <p class="muted">Last updated 1 December 2026</p>
+      <p class="muted">Last updated 12 December 2026</p>
 
       <p>This is the personal site of Meesum Ahmed (lrxrn). It is built to know as little about you as possible.</p>
 
@@ -45,6 +45,7 @@
       <ul>
         <li>The site is hosted on GitHub Pages. Like any host, GitHub sees your IP address and browser details in its own server logs. Those logs cannot be accessed or changed from this site. See GitHub's privacy statement.</li>
         <li>The status icon beside the name and the pill in the corner that shows what is being worked on or played connect to a small service on Cloudflare. It only receives the live connection, so Cloudflare sees connection details such as your IP address, as any host does. It is not used to identify or track you. When a song is playing, its cover art is fetched through the same service, so your browser does not contact Spotify, Apple or Discord for it.</li>
+        <li>The now playing page (<code>/np</code>) connects to the same Cloudflare service. It checks Spotify for the site owner's own playback and sends nothing about you to Spotify. Cover art comes through the service too. Lyrics are fetched by your browser from <code>lrclib.net</code>, which sees your IP address and the track's title, artist, album and length, as any site does. Only that page contacts lrclib, and it is not used to identify or track you.</li>
         <li>The status badge in the corner asks <code>status.lrxrn.dev</code>, this site's own status page running on Cloudflare, whether services are up. It sends nothing about you, but as with any request Cloudflare sees connection details such as your IP address.</li>
         <li>Fonts and other files are served from this site. The page view script comes from the Rustrak server above. No outside font or script provider is used.</li>
       </ul>
@@ -59,7 +60,7 @@
       <p>Page views and reports are not tied to a name or account. If you sent feedback, email and it will be found and deleted, or a copy sent to you. For anything held by GitHub or Cloudflare, contact them directly.</p>
 
       <h2>Links to other sites</h2>
-      <p>GitHub, LinkedIn, Discord and project links open other websites with their own privacy policies.</p>
+      <p>GitHub, LinkedIn, Discord, Spotify and project links open other websites with their own privacy policies.</p>
 
       <h2>Contact</h2>
       <p><a id="mail" href="#">me(at)lrxrn.dev</a></p>

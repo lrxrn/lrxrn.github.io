@@ -5,7 +5,7 @@ Personal portfolio (Svelte 5 + Vite 6 + asciify-engine). Read `README.md` for th
 ## Commands
 
 - `npm run dev` / `npm run build` / `npm run preview`
-- `node src/lib/duration.test.js` after touching `src/lib/duration.js`
+- `node src/lib/duration.test.js` after touching `src/lib/duration.js`; `node src/lib/np.test.js` after touching `src/lib/np.js` or `src/lib/lrc.js`
 - `npm run build` must stay clean (no Svelte warnings) before finishing
 - `npm run stats -- --write` refreshes project commit counts (needs `gh`)
 
@@ -28,6 +28,10 @@ Personal portfolio (Svelte 5 + Vite 6 + asciify-engine). Read `README.md` for th
 - Do not use `pageDissolve` for the theme switch: it caused 500ms+ long tasks on throttled mobile. The footer uses `document.startViewTransition`.
 - `decode` cannot re-target text it has already drawn, so the name swap uses its own scramble in `NameSwap.svelte`.
 - Docs: https://asciify.org/llms.txt (kit reference at `/skill/references/kit.md`). Tested against 4.33.0; check the installed version's exports before using newer options.
+
+## Now playing (/np)
+
+`src/lib/np.js` owns the feeds: Spotify via the waiu Worker (`/np/ws`), Lanyard (`/ws`) as the fallback, never both at once. The Worker origin is one constant there; art is only loaded through its `/art` proxy. Position is advanced from the arrival time of each message, never from the visitor's clock. `NowPlaying.svelte` is the page (Apple Music layout, art-colour blobs, asciify touches that are all optional). In dev, `/np/?demo`, `?demo=paused` and `?demo=idle` use a fake feed (`np-demo.js`, not in the production build). Lyrics come from lrclib in the visitor's browser, so the privacy page covers it; keep it in sync.
 
 ## Name swap (do not regress)
 

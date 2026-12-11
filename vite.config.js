@@ -21,6 +21,6 @@ export default defineConfig({
   build: {
     sourcemap: authToken ? 'hidden' : false,
     // 404.html is served by GitHub Pages for any unknown path
-    rollupOptions: { input: { main: 'index.html', notfound: '404.html', privacy: 'privacy/index.html' } },
+    rollupOptions: { input: { main: 'index.html', notfound: '404.html', privacy: 'privacy/index.html', np: 'np/index.html' } },
   },
 })
