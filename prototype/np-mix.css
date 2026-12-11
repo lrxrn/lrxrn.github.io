@@ -1,0 +1,10 @@
+/* Look 3: Apple Music layout, type and colour blobs (np.css) with the asciify touches: a faint character field over the blobs,
+   a status orb, a decoding title, rolling times, and a mono "// on Spotify" line. */
+:root { --ascii-ink-strong:var(--coral); --tone:var(--violet); }
+#field { position:fixed; inset:0; pointer-events:none; }
+.orb { width:22px; height:22px; display:none; }
+.asc .orb { display:inline-block; } .asc .eq { display:none; }
+.live { padding-left:8px; }
+.meta p.src { font:12px var(--mono); letter-spacing:0; }
+.meta p.src::before { content:"// "; }
+.times { font:12px var(--mono); }

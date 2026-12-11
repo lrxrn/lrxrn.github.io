@@ -1,0 +1,38 @@
+/* Look 1: Apple Music. Big rounded art with a soft shadow, bold dimmed lyrics, a thin progress bar, drifting colour blobs from the art (flat circles, blurred). */
+#bg { overflow:hidden; filter:blur(64px); }
+.layer { position:absolute; inset:0; opacity:0; transition:opacity 700ms ease-out; }
+.layer.on { opacity:1; }
+.layer.off { visibility:hidden; } .layer.off i { animation-play-state:paused; }
+.layer i { position:absolute; width:70vmax; height:70vmax; border-radius:50%; opacity:.9; will-change:transform; }
+.layer i:nth-child(1) { background:var(--c1,var(--violet)); left:-22vmax; top:-20vmax; animation:d1 15s ease-in-out infinite alternate; }
+.layer i:nth-child(2) { background:var(--c2,var(--coral)); right:-26vmax; top:2vmax; animation:d2 19s ease-in-out infinite alternate; }
+.layer i:nth-child(3) { background:var(--c3,var(--iris)); left:-14vmax; bottom:-30vmax; animation:d3 17s ease-in-out infinite alternate; }
+.layer i:nth-child(4) { background:var(--c4,var(--teal)); right:-18vmax; bottom:-28vmax; animation:d4 21s ease-in-out infinite alternate; }
+.layer i:nth-child(5) { background:var(--c1,var(--violet)); left:18vw; top:12vh; width:46vmax; height:46vmax; animation:d5 13s ease-in-out infinite alternate; }
+@keyframes d1 { to { transform:translate3d(34vmax,26vmax,0) rotate(40deg) scale(1.2); } }
+@keyframes d2 { to { transform:translate3d(-36vmax,22vmax,0) rotate(-30deg) scale(.82); } }
+@keyframes d3 { to { transform:translate3d(32vmax,-28vmax,0) rotate(25deg) scale(1.15); } }
+@keyframes d4 { to { transform:translate3d(-28vmax,-24vmax,0) rotate(-35deg) scale(.85); } }
+@keyframes d5 { to { transform:translate3d(-24vmax,30vmax,0) scale(1.3); } }
+
+.art-in { border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.32), 0 4px 14px rgba(0,0,0,.18); animation:breathe 7s ease-in-out infinite alternate; }
+.idle .art-in { animation:none; }
+@keyframes breathe { to { transform:scale(1.018); } }
+.swap .art-in { animation:pop 300ms var(--ease-out) both, breathe 7s ease-in-out 300ms infinite alternate; }
+.meta h1 { font-size:clamp(22px,2.6vw,28px); line-height:1.2; font-weight:700; letter-spacing:-.02em; }
+.meta p { font-size:clamp(20px,2.4vw,24px); line-height:1.25; font-weight:400; color:color-mix(in oklab,var(--fg) 62%,transparent); margin-top:2px; }
+.meta p.src { font-size:13px; font-weight:500; margin-top:10px; color:var(--muted); }
+.meta p.src:empty { display:none; }
+.bar { border-radius:2px; background:color-mix(in oklab,var(--fg) 20%,transparent); }
+.bar i { background:var(--fg); border-radius:2px; }
+.times { font:500 12px var(--sans); color:color-mix(in oklab,var(--fg) 58%,transparent); }
+#lyrics p { font-size:clamp(26px,3.1vw,38px); font-weight:700; line-height:1.2; letter-spacing:-.02em; padding:.3em 0; }
+#lyrics p.note { font:400 15px/1.5 var(--sans); letter-spacing:0; color:var(--muted); }
+
+@media (max-width:720px) {
+  .meta h1 { font-size:22px; } .meta p { font-size:20px; }
+  .np[data-view=lyrics] .art-in { border-radius:8px; animation:none; }
+  .np[data-view=lyrics] .meta h1 { font-size:17px; } .np[data-view=lyrics] .meta p { font-size:15px; margin-top:0; }
+  .np[data-view=lyrics] .meta p.src { display:none; }
+  #lyrics p { font-size:clamp(26px,7.6vw,32px); }
+}

@@ -1,0 +1,33 @@
+/* Look 2: ASCII. Monospace type, square art drawn as dither, a character progress bar, a drifting field of characters behind (asciify). Flat colour only. */
+:root { --ascii-ink-strong:var(--coral); --tone:var(--violet); --scrim:0; }
+body { font-family:var(--mono); }
+#scrim { display:none; }
+.back { font-family:var(--mono); }
+.live { font:12px var(--mono); background:none; border:1px dashed var(--line); border-radius:0; gap:6px; padding:0 12px 0 6px; }
+.orb { width:22px; height:22px; display:inline-block; }
+.art-in { border:1px solid var(--line); background:transparent; border-radius:0; }
+.art-in:has(img[hidden])::after { color:var(--tone); }
+.meta h1 { font:600 clamp(20px,2.4vw,26px)/1.2 var(--mono); letter-spacing:-.02em; }
+.meta p { font:400 clamp(15px,1.8vw,18px)/1.35 var(--mono); color:var(--muted); margin-top:2px; }
+.meta p::before { content:"by "; opacity:.7; }
+.meta p.src { font-size:12px; margin-top:8px; } .meta p.src::before { content:"// "; } .meta p.src:empty, .meta p:empty { display:none; }
+.prog { border-top:1px dashed var(--line); padding-top:14px; }
+.bar { display:none; }
+.abar { font:13px/1 var(--mono); white-space:pre; overflow:hidden; color:var(--fg); }
+.times { font:12px var(--mono); color:var(--muted); }
+#lyrics p { position:relative; padding:.3em 0 .3em 1.5em; font:500 clamp(20px,2.4vw,30px)/1.25 var(--mono); letter-spacing:-.02em; }
+#lyrics p::before { content:"\00b7"; position:absolute; left:.2em; color:var(--muted); }
+#lyrics p.on::before { content:">"; left:0; color:var(--coral); }
+#lyrics p.note { padding-left:0; font:400 14px/1.5 var(--mono); letter-spacing:0; color:var(--muted); } #lyrics p.note::before { content:none; }
+
+@media (max-width:720px) {
+  .np[data-view=lyrics] .art-in { animation:none; }
+  .np[data-view=lyrics] .meta h1 { font-size:15px; } .np[data-view=lyrics] .meta p { font-size:13px; margin-top:0; }
+  .np[data-view=lyrics] .meta p.src { display:none; }
+  #lyrics p { font-size:clamp(20px,5.8vw,26px); }
+  .toggle { border-radius:0; background:var(--bg); border:1px solid var(--line); }
+  .toggle[aria-pressed=true] { background:var(--fg); }
+}
+
+#nothing p { font:13px var(--mono); }
+#nothing p::before { content:"// "; }

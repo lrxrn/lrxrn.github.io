@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Now playing | lrxrn</title>
+<meta name="theme-color" content="#FAF9FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D0B14" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="../public/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="np-base.css">
+<link rel="stylesheet" href="np.css">
+<link rel="stylesheet" href="np-mix.css">
+</head>
+<body class="idle">
+<div id="bg" aria-hidden="true">
+  <div class="layer on"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="layer off"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div id="field" aria-hidden="true"></div>
+<div id="scrim" aria-hidden="true"></div>
+<header class="top">
+  <a class="back" href="/" aria-label="Back to lrxrn.dev">&larr;</a>
+  <p class="live" role="status"><span id="orb" class="orb" aria-hidden="true"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="livetxt">lrxrn isn&rsquo;t listening right now</span></p>
+  <span></span>
+</header>
+<main id="np" class="np" data-view="player">
+  <section class="player">
+    <div class="art" id="artbox"><div class="art-in"><img id="art" alt="" hidden></div></div>
+    <div class="meta"><h1 id="title">Nothing playing</h1><p id="artist"></p><p id="source" class="src"></p></div>
+    <div class="prog">
+      <div class="bar" id="bar" role="progressbar" aria-label="Track progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i id="fill"></i></div>
+      <div class="times"><span id="cur">0:00</span><span id="rem">-0:00</span></div>
+    </div>
+  </section>
+  <section class="lyricsview" id="panel-wrap"><div class="panel" id="panel" aria-label="Lyrics"><div id="lyrics"></div></div></section>
+</main>
+<button id="toggle" class="toggle" aria-pressed="false" aria-label="Lyrics">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+</button>
+<script type="module" src="np-mix.js"></script>
+</body></html>
