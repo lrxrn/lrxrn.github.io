@@ -15,11 +15,12 @@
   let art = $derived(track?.art ?? null);
   let pos = $state(0);
   let ended = $state(false);
-  let live = $derived(!!track && $np.playing && !ended && !$np.stale);
+  let mode = $derived(!track ? '' : $np.stale ? 'stale' : ended ? 'ended' : $np.playing ? 'playing' : 'paused');
+  let live = $derived(mode === 'playing');
   let durS = $derived(Math.round((track?.duration_ms ?? 0) / 1000));
   let sec = $derived(Math.floor(pos / 1000));
   let frac = $derived(track?.duration_ms ? Math.min(pos / track.duration_ms, 1) : 0);
-  let label = $derived(!track ? '' : $np.stale ? 'lrxrn was listening to' : ended ? 'lrxrn finished' : $np.playing ? 'lrxrn is listening to' : 'lrxrn paused');
+  let label = $derived({ playing: 'lrxrn is listening to', paused: 'lrxrn paused', ended: 'Song ended', stale: 'lrxrn was listening to' }[mode] ?? '');
   let artFailed = $state(null);
 
   // position is advanced here, on a frame loop, only while something is moving
@@ -192,8 +193,16 @@
   <a class="back" href="/" aria-label="Back to lrxrn.dev">&larr;</a>
   {#if track}
     <p class="live" role="status">
-      <span class="orb" class:on={!!K} bind:this={orbEl} aria-hidden="true"></span>
-      <span class="eq" class:still={!live} class:off={asc} aria-hidden="true"><i></i><i></i><i></i></span>
+      {#if mode === 'playing'}
+        <span class="orb" class:on={!!K} bind:this={orbEl} aria-hidden="true"></span>
+        <span class="eq" class:off={asc} aria-hidden="true"><i></i><i></i><i></i></span>
+      {:else}
+        <svg class="ico" class:ended={mode === 'ended'} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {#if mode === 'paused'}<rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" />
+          {:else if mode === 'ended'}<circle cx="12" cy="12" r="9" /><path d="M8 12.5l3 3 5-6" />
+          {:else}<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />{/if}
+        </svg>
+      {/if}
       <span>{label}</span>
     </p>
   {/if}
@@ -204,12 +213,14 @@
   {#if track}
     <section class="player" aria-label="Now playing">
       <div class="art" bind:this={artbox}>
-        <div class="art-in" class:paused={!live} class:noart={!art || artFailed === art}>
+        <div class="art-in" class:paused={mode === 'paused'} class:noart={!art || artFailed === art}>
           {#if art && artFailed !== art}<img src={art} alt="" crossorigin="anonymous" onerror={() => (artFailed = art)} />{/if}
         </div>
       </div>
       <div class="meta">
-        <h1><svelte:element this={track.url ? 'a' : 'span'} href={track.url ?? undefined} target={track.url ? '_blank' : undefined} rel={track.url ? 'noopener noreferrer' : undefined} bind:this={titleEl}>{track.title}</svelte:element></h1>
+        {#key key}
+          <h1><svelte:element this={track.url ? 'a' : 'span'} href={track.url ?? undefined} target={track.url ? '_blank' : undefined} rel={track.url ? 'noopener noreferrer' : undefined} bind:this={titleEl}>{track.title}</svelte:element></h1>
+        {/key}
         <p class="artist">{track.artists.join(', ')}</p>
         <p class="src">{track.album ? `${track.album} · ` : ''}{$np.source === 'spotify' ? 'Spotify' : 'via Discord'}</p>
       </div>
@@ -275,7 +286,7 @@
   .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: 6px; } .eq.off { display: none; }
   .eq i { width: 2px; height: 12px; border-radius: 1px; background: var(--coral); transform-origin: bottom; animation: eq .9s ease-in-out infinite alternate; }
   .eq i:nth-child(2) { animation-duration: 1.15s; animation-delay: -.4s; } .eq i:nth-child(3) { animation-duration: .78s; animation-delay: -.2s; }
-  .eq.still i { animation: none; transform: scaleY(.3); background: var(--muted); }
+  .ico { flex: none; margin-left: 6px; color: var(--muted); } .ico.ended { color: var(--teal); }
   @keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 
   /* page: art, title and progress on the left, lyrics on the right (main's global grid and glass are overridden) */
@@ -283,11 +294,9 @@
   .np::before { display: none; }
   .player { display: grid; gap: 22px; }
   .art-in { aspect-ratio: 1; overflow: hidden; display: grid; place-items: center; background: var(--violet); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .32), 0 4px 14px rgba(0, 0, 0, .18); transition: transform 300ms var(--ease-out); }
-  .art-in:not(.paused) { animation: breathe 7s ease-in-out infinite alternate; }
   .art-in.paused { transform: scale(.9); } /* like Apple Music: the art steps back while paused */
   .art-in img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .art-in.noart::after { content: "\266A"; font-size: 64px; color: var(--bg); opacity: .85; }
-  @keyframes breathe { to { transform: scale(1.018); } }
   .meta { min-width: 0; }
   .meta h1 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
   .meta h1 a { color: inherit; text-decoration: none; } .meta h1 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -316,7 +325,7 @@
   @keyframes pop { from { opacity: 0; transform: scale(.9); } }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
   @keyframes fade { from { opacity: 0; } }
-  .np:global(.swap) .art-in:not(.paused) { animation: pop 300ms var(--ease-out) both, breathe 7s ease-in-out 300ms infinite alternate; }
+  .np:global(.swap) .art-in { animation: pop 300ms var(--ease-out) both; }
   .np:global(.swap) .meta > *, .np:global(.swap) .prog { animation: rise 260ms var(--ease-out) both; }
   .np:global(.swap) .meta > :nth-child(2) { animation-delay: 40ms; } .np:global(.swap) .meta > :nth-child(3) { animation-delay: 80ms; } .np:global(.swap) .prog { animation-delay: 100ms; }
   .np:global(.vs) .lyricsview, .np:global(.vs) .meta, .np:global(.vs) .prog { animation: fade 220ms var(--ease-out) both; }

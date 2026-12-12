@@ -1,4 +1,4 @@
-// Dev only (npm run dev, /np/?demo | ?demo=paused | ?demo=idle). Never part of the production build: np.js imports it behind import.meta.env.DEV.
+// Dev only (npm run dev, /np/?demo | ?demo=paused | ?demo=idle | ?demo=skip). Never part of the production build: np.js imports it behind import.meta.env.DEV.
 const cover = () => {
   const c = document.createElement('canvas'); c.width = c.height = 480; const g = c.getContext('2d');
   g.fillStyle = '#1B2A6B'; g.fillRect(0, 0, 480, 480);
@@ -23,5 +23,6 @@ export function run(apply) {
   let t;
   const play = () => { apply({ playing: variant !== 'paused', position_ms: 47_000, track }); t = setTimeout(play, 203_000 - 47_000); };
   play();
+  if (variant === 'skip') t = setTimeout(() => apply({ playing: true, position_ms: 1_000, track: { ...track, id: 'demo2', title: 'Second Song', artists: ['Other Artist'] } }), 6_000); // a track change
   return () => clearTimeout(t);
 }
