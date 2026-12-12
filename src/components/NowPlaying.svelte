@@ -315,7 +315,7 @@
   .bar { position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--fg) 20%, transparent); }
   .bar i { position: absolute; inset: 0; background: var(--fg); border-radius: 2px; transform-origin: left; transform: scaleX(0); will-change: transform; }
   .times { display: flex; justify-content: space-between; font: 12px var(--mono); color: color-mix(in oklab, var(--fg) 58%, transparent); font-variant-numeric: tabular-nums; }
-  .panel { position: relative; height: min(72dvh, 680px); overflow: hidden; }
+  .panel { position: relative; height: min(72dvh, 680px); overflow: hidden; margin-inline: -20px; padding-inline: 20px; } /* the padding is room for the hopping word, which would be clipped at the edge */
   .lyrics { position: relative; }
   .lyrics p { transform: translateY(var(--sy, 0px)) scale(var(--s, .96)); transform-origin: left center; opacity: .28; font-size: clamp(26px, 3.1vw, 38px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; padding: .3em 0; overflow-wrap: anywhere;
     transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); will-change: transform; }
