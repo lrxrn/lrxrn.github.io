@@ -22,11 +22,11 @@ const artUrl = p => p?.startsWith('/art?') ? WORKER + p : (import.meta.env && im
 const fromSpotify = t => ({ id: t.id ?? null, title: t.title, artists: t.artists ?? [], album: t.album ?? null, duration_ms: t.duration_ms, url: t.url ?? null, art: artUrl(t.art) });
 const fromLanyard = a => ({ id: null, title: a.details, artists: (a.state ?? '').split(/;\s*/).filter(Boolean), album: null, duration_ms: a.end - a.start, url: null, art: artUrl(a.art) });
 
-const blank = () => ({ ready: false, offline: false, source: null, stale: false, track: null, playing: false, position: () => 0, ended: () => false });
+const blank = () => ({ ready: false, offline: false, source: null, stale: false, viewers: 0, track: null, playing: false, position: () => 0, ended: () => false });
 
 export const np = readable(blank(), set => {
   let dead = false, state = blank(), spotify = null, lanyard = null, working = false, tries = 0;
-  let retryT, reconnectT, staleT, lanyardT;
+  let retryT, reconnectT, staleT, lanyardT, lastMsg = 0;
   const push = patch => set(state = { ...state, ...patch });
 
   function apply(data) {
@@ -37,9 +37,28 @@ export const np = readable(blank(), set => {
       position: () => track ? spotifyPosition(snap, performance.now() - at) : 0,
       ended: () => track ? spotifyEnded(snap, performance.now() - at) : false,
     });
-    clearTimeout(staleT);
-    staleT = setTimeout(() => state.source === 'spotify' && push({ stale: true }), STALE_MS);
+    lastMsg = at;
+    armStale();
   }
+
+  // 40s without a message (the Worker sends one every 30s): the socket or the Worker's poller is dead, so show it and start a fresh socket
+  function armStale() {
+    clearTimeout(staleT);
+    staleT = setTimeout(() => { if (state.source === 'spotify') { push({ stale: true }); reopen(); armStale(); } }, STALE_MS);
+  }
+
+  function reopen() {
+    if (dead) return;
+    clearTimeout(reconnectT);
+    const ws = spotify; spotify = null;
+    if (ws) { ws.onclose = ws.onmessage = ws.onerror = null; ws.close(); }
+    openSpotify();
+  }
+
+  // a sleeping laptop or a network change can kill the socket without a close event, and timers are throttled in hidden tabs
+  const wake = () => { if (working && !dead && document.visibilityState !== 'hidden' && performance.now() - lastMsg > STALE_MS) reopen(); };
+  addEventListener('online', wake);
+  document.addEventListener('visibilitychange', wake);
 
   function stopLanyard() {
     clearTimeout(lanyardT);
@@ -86,6 +105,7 @@ export const np = readable(blank(), set => {
     const firstT = setTimeout(() => { if (!got) ws.close(); }, FIRST_MS);
     ws.onmessage = e => {
       let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === 'viewers') { if (Number.isInteger(m.count) && m.count >= 0) push({ viewers: m.count }); return; } // how many have /np open
       if (m.type !== 'np') return;
       if (m.error === 'auth') { working = false; ws.close(); return; }
       if (m.error || !m.data) return;
@@ -97,6 +117,7 @@ export const np = readable(blank(), set => {
       clearTimeout(firstT);
       spotify = null;
       if (dead) return;
+      push({ viewers: 0 });
       if (working) reconnectT = setTimeout(openSpotify, BACKOFF[Math.min(tries++, BACKOFF.length - 1)]); // keep the last state, it goes stale
       else fallback();
     };
@@ -105,13 +126,14 @@ export const np = readable(blank(), set => {
 
   if (import.meta.env && import.meta.env.DEV && /[?&]demo/.test(location.search)) { // dev only: fake feed, see np-demo.js
     let stop;
-    import('./np-demo.js').then(m => { if (!dead) stop = m.run(apply); });
-    return () => { dead = true; clearTimeout(staleT); stop?.(); };
+    import('./np-demo.js').then(m => { if (!dead) stop = m.run(apply, n => push({ viewers: n })); });
+    return () => { dead = true; clearTimeout(staleT); stop?.(); removeEventListener('online', wake); document.removeEventListener('visibilitychange', wake); };
   }
 
   openSpotify();
   return () => {
     dead = true;
+    removeEventListener('online', wake); document.removeEventListener('visibilitychange', wake);
     [retryT, reconnectT, staleT, lanyardT].forEach(clearTimeout);
     stopLanyard();
     const ws = spotify; spotify = null;

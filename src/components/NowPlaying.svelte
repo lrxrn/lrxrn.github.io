@@ -207,6 +207,12 @@
         <svg class="sp" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="on Spotify"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" /></svg>
       {/if}
     </p>
+    {#if $np.viewers > 1}
+      <p class="views" aria-label="{$np.viewers} people tuned in">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.8.8 3 2.7 3 5.6" /></svg>
+        <span aria-hidden="true">{$np.viewers}</span>
+      </p>
+    {/if}
   {/if}
 </header>
 
@@ -235,7 +241,7 @@
         <div class="lyrics" class:snap style:--sy="{sy}px" bind:this={lyricsEl}>
           {#if lines.length}
             {#each lines as l, i}
-              <p class:on={i === active} class:near={active >= 0 && Math.abs(i - active) === 1} style:transition-delay="{snap ? 0 : Math.min(Math.abs(i - active), 4) * 15}ms">{l.text || '♪'}</p>
+              <p class:on={i === active} class:near={active >= 0 && Math.abs(i - active) === 1} style:transition-delay="{snap ? 0 : Math.min(Math.abs(i - active), 4) * 15}ms">{#if i === active && l.words}{#each l.words as w}<span class:sung={pos >= w.t}>{w.text}</span>{/each}{:else}{l.text || '♪'}{/if}</p>
             {/each}
           {:else if note}
             <p class="note">{note}</p>
@@ -280,6 +286,8 @@
 
   /* top bar */
   .top { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; height: 56px; padding: 0 8px; max-width: 1080px; margin: 0 auto; }
+  .top { gap: 8px; }
+  .views { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 10px; border-radius: 999px; background: color-mix(in oklab, var(--fg) 8%, transparent); color: var(--muted); font-size: 13px; font-weight: 500; }
   .live { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 8px; border-radius: 999px; background: color-mix(in oklab, var(--fg) 8%, transparent); font-size: 13px; font-weight: 500; }
   .orb { width: 22px; height: 22px; display: none; } .orb.on { display: inline-block; }
   .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: 6px; } .eq.off { display: none; }
@@ -312,6 +320,8 @@
   .lyrics p { transform: translateY(var(--sy, 0px)) scale(var(--s, .96)); transform-origin: left center; opacity: .28; font-size: clamp(26px, 3.1vw, 38px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; padding: .3em 0; overflow-wrap: anywhere;
     transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); will-change: transform; }
   .lyrics p.on { --s: 1; opacity: 1; } .lyrics p.near { opacity: .5; }
+  /* word-synced lines: words light up as they are sung */
+  .lyrics p.on span { opacity: .4; transition: opacity 120ms var(--ease-out); } .lyrics p.on span.sung { opacity: 1; }
   .lyrics.snap p { transition: none !important; }
   .lyrics p.note { --s: 1; opacity: 1; font: 400 15px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); }
   .toggle { display: none; }
@@ -351,6 +361,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .layer i, .eq i, .art-in, .emoji, .np :global(*) { animation: none !important; }
-    .lyrics p, .toggle, .layer { transition: none !important; }
+    .lyrics p, .lyrics p span, .toggle, .layer { transition: none !important; }
   }
 </style>

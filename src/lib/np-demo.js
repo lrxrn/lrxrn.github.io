@@ -12,11 +12,20 @@ const cover = () => {
 };
 
 const words = ['Hold the light a little longer', 'Tides are pulling me back home', 'Every wave a quiet answer', 'Count the stars along the shore', 'Salt and silver in my hands', 'Carry me beyond the blue', 'Nothing here will fade away', 'Let the current take us through'];
+// every other line is word-synced, so both looks can be checked: the words share the line's 4.5s by their length
 export const lyrics = async () => ({
-  lines: Array.from({ length: 40 }, (_, n) => ({ t: (6 + n * 4.5) * 1000, text: words[n % words.length] })),
+  lines: Array.from({ length: 40 }, (_, n) => {
+    const text = words[n % words.length], t = (6 + n * 4.5) * 1000;
+    if (n % 2) return { t, text };
+    let at = t;
+    const ws = text.split(' ').map((w, i, a) => ({ text: i < a.length - 1 ? w + ' ' : w }));
+    ws.forEach(w => { w.t = at; at += 4000 * w.text.length / (text.length + 1); });
+    return { t, text, words: ws };
+  }),
 });
 
-export function run(apply) {
+export function run(apply, viewers) {
+  viewers(3);
   const variant = /[?&]demo=(\w+)/.exec(location.search)?.[1];
   if (variant === 'idle') { apply({ playing: false, track: null }); return () => {}; }
   const track = { id: 'demo', title: 'Blue Hour Drift', artists: ['Low Tide', 'Marlowe'], album: 'Salt and Silver', duration_ms: 203_000, url: 'https://open.spotify.com/', art: cover() };

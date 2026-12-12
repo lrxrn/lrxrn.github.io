@@ -31,7 +31,7 @@ Personal portfolio (Svelte 5 + Vite 6 + asciify-engine). Read `README.md` for th
 
 ## Now playing (/np)
 
-`src/lib/np.js` owns the feeds: Spotify via the waiu Worker (`/np/ws`), Lanyard (`/ws`) as the fallback, never both at once. The Worker origin is one constant there; art is only loaded through its `/art` proxy. Position is advanced from the arrival time of each message, never from the visitor's clock. `NowPlaying.svelte` is the page (Apple Music layout, art-colour blobs, asciify touches that are all optional). In dev, `/np/?demo`, `?demo=paused` and `?demo=idle` use a fake feed (`np-demo.js`, not in the production build). Lyrics come from lrclib in the visitor's browser, so the privacy page covers it; keep it in sync.
+`src/lib/np.js` owns the feeds: Spotify via the waiu Worker (`/np/ws`), Lanyard (`/ws`) as the fallback, never both at once. The Worker origin is one constant there; art is only loaded through its `/art` proxy. Position is advanced from the arrival time of each message, never from the visitor's clock. `NowPlaying.svelte` is the page (Apple Music layout, art-colour blobs, asciify touches that are all optional). In dev, `/np/?demo`, `?demo=paused` and `?demo=idle` use a fake feed (`np-demo.js`, not in the production build). The Worker also sends `{type:'viewers', count}`; the top bar shows it when 2 or more are connected (Spotify feed only). Lyrics come from lrclib in the visitor's browser, so the privacy page covers it; keep it in sync.
 
 ## Name swap (do not regress)
 
