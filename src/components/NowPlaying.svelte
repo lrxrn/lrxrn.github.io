@@ -241,7 +241,7 @@
         <div class="lyrics" class:snap style:--sy="{sy}px" bind:this={lyricsEl}>
           {#if lines.length}
             {#each lines as l, i}
-              <p class:on={i === active} class:near={active >= 0 && Math.abs(i - active) === 1} style:transition-delay="{snap ? 0 : Math.min(Math.abs(i - active), 4) * 15}ms">{#if i === active && l.words}{#each l.words as w}<span class:sung={pos >= w.t}>{w.text}</span>{/each}{:else}{l.text || '♪'}{/if}</p>
+              <p class:on={i === active} class:near={active >= 0 && Math.abs(i - active) === 1} style:transition-delay="{snap ? 0 : Math.min(Math.abs(i - active), 4) * 15}ms">{#if i === active && l.words}{@const cw = l.words.findLastIndex(w => pos >= w.t)}{#each l.words as w, j}<span class:sung={j <= cw} class:now={j === cw}>{w.text}</span>{/each}{:else}{l.text || '♪'}{/if}</p>
             {/each}
           {:else if note}
             <p class="note">{note}</p>
@@ -321,7 +321,9 @@
     transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); will-change: transform; }
   .lyrics p.on { --s: 1; opacity: 1; } .lyrics p.near { opacity: .5; }
   /* word-synced lines: words light up as they are sung */
-  .lyrics p.on span { opacity: .4; transition: opacity 120ms var(--ease-out); } .lyrics p.on span.sung { opacity: 1; }
+  .lyrics p.on span { display: inline-block; white-space: pre; transform-origin: 50% 85%; opacity: .4; transition: opacity 120ms var(--ease-out), transform 260ms cubic-bezier(.34, 1.56, .64, 1); }
+  .lyrics p.on span.sung { opacity: 1; }
+  .lyrics p.on span.now { transform: translateY(-.07em) scale(1.12); } /* the word being sung hops up with a little overshoot (the one place a spring curve is used) */
   .lyrics.snap p { transition: none !important; }
   .lyrics p.note { --s: 1; opacity: 1; font: 400 15px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); }
   .toggle { display: none; }
@@ -362,5 +364,6 @@
   @media (prefers-reduced-motion: reduce) {
     .layer i, .eq i, .art-in, .emoji, .np :global(*) { animation: none !important; }
     .lyrics p, .lyrics p span, .toggle, .layer { transition: none !important; }
+    .lyrics p.on span.now { transform: none; }
   }
 </style>
