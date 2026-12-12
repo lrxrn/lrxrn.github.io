@@ -190,7 +190,6 @@
 <div class="scrim" class:gone={!track} aria-hidden="true"></div>
 
 <header class="top" class:wait={!ready}>
-  <a class="back" href="/" aria-label="Back to lrxrn.dev">&larr;</a>
   {#if track}
     <p class="live" role="status">
       {#if mode === 'playing'}
@@ -206,7 +205,6 @@
       <span>{label}</span>
     </p>
   {/if}
-  <span></span>
 </header>
 
 <main id="np" class="np" class:wait={!ready} data-view={view} tabindex="-1" bind:this={mainEl}>
@@ -278,10 +276,8 @@
   @keyframes d5 { to { transform: translate3d(-24vmax, 30vmax, 0) scale(1.3); } }
 
   /* top bar */
-  .top { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 56px; padding: 0 8px; max-width: 1080px; margin: 0 auto; }
-  .back { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); text-decoration: none; font-size: 20px; }
-  .back:hover { color: var(--fg); }
-  .live { justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 8px; border-radius: 999px; background: color-mix(in oklab, var(--fg) 8%, transparent); font-size: 13px; font-weight: 500; }
+  .top { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; height: 56px; padding: 0 8px; max-width: 1080px; margin: 0 auto; }
+  .live { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px 0 8px; border-radius: 999px; background: color-mix(in oklab, var(--fg) 8%, transparent); font-size: 13px; font-weight: 500; }
   .orb { width: 22px; height: 22px; display: none; } .orb.on { display: inline-block; }
   .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: 6px; } .eq.off { display: none; }
   .eq i { width: 2px; height: 12px; border-radius: 1px; background: var(--coral); transform-origin: bottom; animation: eq .9s ease-in-out infinite alternate; }
