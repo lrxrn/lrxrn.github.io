@@ -42,9 +42,9 @@ index.html, 404.html      entries (meta, JSON-LD, noscript fallback) ; 404, priv
 src/main.js               mounts App.svelte
 src/App.svelte            skip link, ocean, WAIU pill, status badge, then the sections
 src/sections/             Hero, Stack, Work, Experience, Education, Contact, Footer
-src/components/           AsciiBackground (ocean), NameSwap, Nudge, SectionTitle, Shark, WAIU, ServiceStatus, Feedback
+src/components/           AsciiBackground (ocean), NameSwap, Lyrics (the /np lyrics: word sweep, interludes), Nudge, SectionTitle, Shark, WAIU, ServiceStatus, Feedback
 src/stores/               theme (data-theme on <html>), sea (live ocean handle)
-src/lib/                  asciify.js (lazy loader), duration.js (+ test), monitoring.js, np.js (now playing feed), lrc.js (lyrics), palette.js (art colours), np.test.js
+src/lib/                  asciify.js (lazy loader), duration.js (+ test), monitoring.js, np.js (now playing feed), lrc.js (lyrics: lrclib lookup, word timings, interludes), palette.js (art colours), np.test.js
 src/styles/global.css     palette tokens, base, shared row/badge classes, glass, print
 src/notfound.js           404 page (asciify notFound field)
 src/np.js                 /np entry; src/components/NowPlaying.svelte is the page (Spotify via the waiu Worker, Lanyard fallback, lrclib lyrics). `npm run dev` then /np/?demo, ?demo=paused, ?demo=idle

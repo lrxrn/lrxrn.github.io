@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>np lyrics prototype | lrxrn</title>
+<!-- Look prototype for the /np lyrics (not part of the build). Run: npx vite prototype, then open /np-lyrics.html
+     It imports the real src/lib/lrc.js (withInterludes, sweepsLetters, activeIndex), so what you see is what the data layer produces.
+     ?theme=dark|light to force a theme, ?t=SECONDS to start there. Try OS "reduce motion" for the calm version. -->
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#FAF9FC; --line:#E2DFEC; --fg:#17151F; --muted:#5C5870; --violet:#6B46F5; --coral:#E8454F; --ease-out:cubic-bezier(0.23,1,0.32,1); --sans:"Lexend",ui-sans-serif,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Consolas,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg:#0D0B14; --line:#2A2538; --fg:#EEEBF7; --muted:#B4AFC6; --violet:#9B84FF; --coral:#FF7A82; } }
+:root[data-theme=dark] { --bg:#0D0B14; --line:#2A2538; --fg:#EEEBF7; --muted:#B4AFC6; --violet:#9B84FF; --coral:#FF7A82; }
+* { box-sizing:border-box; margin:0; }
+body { background:var(--bg); color:var(--fg); font:400 16px/1.5 var(--sans); overflow-x:hidden; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--violet); outline-offset:2px; }
+
+.bar { position:fixed; z-index:3; inset:0 0 auto 0; display:flex; align-items:center; gap:12px; height:56px; padding:0 16px; max-width:720px; margin:0 auto; font:12px var(--mono); color:var(--muted); }
+.bar button { min-width:44px; min-height:44px; border-radius:999px; background:color-mix(in oklab,var(--fg) 8%,transparent); color:var(--fg); font:600 13px var(--sans); padding:0 14px; }
+.bar input { flex:1; min-width:0; accent-color:var(--violet); }
+.bar output { min-width:4.5ch; text-align:right; }
+
+.panel { position:relative; height:100dvh; overflow:hidden; max-width:720px; margin:0 auto; padding:56px 28px 0; }
+.lyrics { position:relative; }
+
+/* ---- lines (same look as the page today) ---- */
+.line { transform:translateY(var(--sy,0px)) scale(var(--s,.96)); transform-origin:left center; opacity:.28; font-size:clamp(26px,3.1vw + 8px,38px); font-weight:700; line-height:1.2; letter-spacing:-.02em; padding:.3em 0; overflow-wrap:anywhere;
+  transition:transform 220ms var(--ease-out), opacity 220ms var(--ease-out); will-change:transform; }
+.line.on { --s:1; opacity:1; } .line.near { opacity:.5; }
+.lyrics.snap .line { transition:none !important; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* ---- words: a dim copy, and a bright copy that a moving window uncovers (only transforms move) ---- */
+.w, .l { position:relative; display:inline-block; white-space:pre; }
+.w { transform-origin:50% 85%; }
+.l { transform-origin:50% 85%; }
+.lw { white-space:pre; }                         /* a word made of letters: the letters sit side by side */
+.clip { position:absolute; inset:0; overflow:hidden; transform:translateX(-100%); pointer-events:none; }
+.bright { position:absolute; left:0; top:0; white-space:pre; transform:translateX(100%); }
+.line.on .dim { opacity:.4; }                    /* only the active line shows the sweep; every other line is plain text */
+.line:not(.on) .clip { display:none; }
+
+/* ---- interlude: three dots ---- */
+.inter { padding:.5em 0 .5em .15em; }
+.dots { display:flex; gap:.5em; width:max-content; opacity:0; transform-origin:left center; will-change:transform,opacity; }
+.dots i { width:.36em; height:.36em; border-radius:50%; background:var(--fg); opacity:.35; }
+.dots i.lit { opacity:1; }
+@media (prefers-reduced-motion: reduce) { .line { transition:none !important; } }
+</style></head>
+<body>
+<div class="bar">
+  <button id="play" aria-label="Pause">Pause</button>
+  <input id="seek" type="range" min="0" step="100" value="0" aria-label="Position">
+  <output id="clock">0:00</output>
+  <button id="theme" aria-label="Toggle theme">Theme</button>
+</div>
+<div class="panel" id="panel"><div class="lyrics" id="lyrics" aria-label="Lyrics" role="group"></div></div>
+
+<script type="module">
+import { withInterludes, sweepsLetters, activeIndex } from '../src/lib/lrc.js';
+
+// ---- fake track: [word, ms] pairs; one held word, one plain line, a short gap and a long break ----
+const song = [
+  [4000, [['Hold ', 380], ['the ', 220], ['light ', 520], ['a ', 180], ['little ', 560], ['longer', 1900]]],
+  [9800, [['Tides ', 480], ['are ', 260], ['pulling ', 640], ['me ', 300], ['back ', 420], ['home', 1500]]],
+  [14600, 'Every wave a quiet answer'],                       // line-synced only: no words
+  [18400, [['Count ', 420], ['the ', 240], ['stars ', 600], ['along ', 560], ['the ', 260], ['shore', 1300]]],
+  // 12s of nothing here: an interlude
+  [34000, [['Salt ', 500], ['and ', 260], ['silver ', 800], ['in ', 240], ['my ', 300], ['hands', 1700]]],
+  [39000, [['Carry ', 560], ['me ', 320], ['beyond ', 1100], ['the ', 240], ['blue', 2400]]],
+  [45500, [['Nothing ', 700], ['here ', 460], ['will ', 400], ['fade ', 700], ['away', 2200]]],
+  [51500, [['Let ', 300], ['the ', 220], ['current ', 800], ['take ', 460], ['us ', 380], ['through', 2400]]],
+];
+const raw = song.map(([t, w], i) => {
+  if (typeof w === 'string') return { t, text: w };
+  let at = t; const words = w.map(([text, ms]) => { const o = { t: at, text }; at += ms; return o; });
+  return { t, end: at, text: words.map(x => x.text).join(''), words };
+});
+raw.splice(3, 0, { t: 17200, text: '' }); // an explicit end marker, like an LRC blank line
+const lines = withInterludes(raw);
+const DURATION = lines.at(-1).end + 3000;
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.textContent = html; return e; };
+
+// ---- build the DOM once ----
+const root = document.getElementById('lyrics'), panel = document.getElementById('panel');
+const mk = text => { // dim text, plus the bright copy inside a clipping window (aria-hidden: the .sr text is what is read)
+  const w = el('span', 'w'); w.append(el('span', 'dim', text));
+  const clip = el('span', 'clip'), bright = el('span', 'bright', text); clip.append(bright); w.append(clip);
+  return { el: w, clip, bright };
+};
+const recs = lines.map(l => {
+  const p = el('p', 'line'); p.dir = 'auto';
+  const rec = { el: p, l, words: [], dots: [] };
+  if (l.interlude) {
+    p.setAttribute('aria-hidden', 'true'); p.classList.add('inter');
+    const d = el('span', 'dots'); rec.dotsEl = d; for (let i = 0; i < 3; i++) { const i_ = el('i'); d.append(i_); rec.dots.push(i_); } p.append(d);
+  } else if (l.words) {
+    p.append(el('span', 'sr', l.text));
+    const wrap = el('span'); wrap.setAttribute('aria-hidden', 'true'); p.append(wrap);
+    for (const w of l.words) {
+      if (!reduced && sweepsLetters(w)) { // the word is split into letters that sweep one after another
+        const holder = el('span', 'lw'); wrap.append(holder);
+        const letters = [...w.text].map(ch => { const m = mk(ch); m.el.className = 'l'; holder.append(m.el); return m; });
+        rec.words.push({ ...w, letters, p: -1, q: [] });
+      } else { const m = mk(w.text); wrap.append(m.el); rec.words.push({ ...w, ...m, p: -1, lift: 0 }); }
+    }
+  } else p.textContent = l.text;
+  root.append(p); return rec;
+});
+
+// ---- per frame: only the active line (and the interlude) is touched, values are rounded, unchanged values are not written ----
+const setFill = (o, fill) => { // o = {clip, bright}
+  const q = Math.round(fill * 200) / 200; if (q === o.q) return; o.q = q;
+  o.clip.style.transform = `translateX(${(q - 1) * 100}%)`; o.bright.style.transform = `translateX(${(1 - q) * 100}%)`;
+};
+const setLift = (o, lift, px, grow) => {
+  const q = Math.round(lift * 100) / 100; if (q === o.lift) return; o.lift = q;
+  o.el.style.transform = q ? `translate3d(0,${-px * q}px,0) scale(${1 + grow * q})` : '';
+};
+function paint(rec, pos) {
+  if (rec.l.interlude) return paintInterlude(rec, pos);
+  for (const w of rec.words) {
+    const p = clamp((pos - w.t) / (w.end - w.t));
+    if (reduced) { setFill(w, p > 0 ? 1 : 0); continue; }
+    if (w.letters) {
+      const n = w.letters.length, width = Math.max(.16, 1.8 / n), centre = p + width * smooth(.7, 1, p);
+      w.letters.forEach((m, i) => {
+        setFill(m, clamp(p * n - i));
+        setLift(m, p > 0 ? smooth(0, 1, 1 - clamp(Math.abs(centre - (i + .5) / n) / width)) : 0, 5.5, .02);
+      });
+    } else { setFill(w, p); setLift(w, p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0, 5, .018); }
+  }
+}
+function paintInterlude(rec, pos) {
+  const lp = clamp((pos - rec.l.t) / (rec.l.end - rec.l.t)), fade = smooth(0, .22, lp), out = reduced ? 0 : smooth(.76, 1, lp);
+  const s = rec.dotsEl.style, vis = Math.round(fade * (1 - smooth(.88, 1, lp)) * 100) / 100, y = Math.round(-24 * out), sc = reduced ? 1 : Math.round((.72 + .28 * fade) * 100) / 100;
+  if (rec.vis !== vis) { rec.vis = vis; s.opacity = vis; }
+  if (rec.y !== y || rec.sc !== sc) { rec.y = y; rec.sc = sc; s.transform = `translateY(${y}px) scale(${sc})`; }
+  rec.dots.forEach((d, i) => {
+    const a = i / 3, b = (i + 1) / 3, lit = lp >= a;
+    if (lit !== d._lit) { d._lit = lit; d.classList.toggle('lit', lit); }
+    const lift = !reduced && lit && lp < b ? Math.round(Math.sin(((lp - a) / (b - a)) * Math.PI) * 6 * 10) / 10 : 0;
+    if (lift !== d._lift) { d._lift = lift; d.style.transform = lift ? `translateY(${-lift}px)` : ''; }
+  });
+}
+
+// ---- active line, scroll offset (one shared offset, lines stagger by distance) ----
+let active = -2, snapT;
+function setActive(a, jump) {
+  const was = active; active = a;
+  if (jump) { root.classList.add('snap'); clearTimeout(snapT); snapT = setTimeout(() => root.classList.remove('snap'), 80); }
+  recs.forEach((r, i) => {
+    r.el.classList.toggle('on', i === a); r.el.classList.toggle('near', a >= 0 && Math.abs(i - a) === 1);
+    r.el.style.transitionDelay = jump ? '0ms' : `${Math.min(Math.abs(i - a), 4) * 15}ms`;
+  });
+  const first = recs[Math.max(a, 0)]?.el;
+  if (first) root.style.setProperty('--sy', `${panel.clientHeight * .28 - first.offsetTop}px`);
+  // leaving a line: reset its words, so it is clean the next time it is active
+  if (was >= 0 && recs[was] && !recs[was].l.interlude) for (const w of recs[was].words) { if (w.letters) w.letters.forEach(m => { setFill(m, 0); setLift(m, 0, 0, 0); }); else { setFill(w, 0); setLift(w, 0, 0, 0); } }
+}
+addEventListener('resize', () => { const a = active; active = -2; setActive(a, true); });
+
+// ---- clock and controls ----
+const $ = id => document.getElementById(id), seek = $('seek'), clock = $('clock'), playBtn = $('play');
+seek.max = DURATION;
+const q = new URLSearchParams(location.search);
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
+let playing = true, base = (+q.get('t') || 0) * 1000, t0 = performance.now(), last = -1;
+const now = () => playing ? base + performance.now() - t0 : base;
+const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function go(ms) { base = ms; t0 = performance.now(); setActive(activeIndex(lines, ms), true); recs.forEach((r, i) => i === active && paint(r, ms)); }
+playBtn.onclick = () => { base = now(); t0 = performance.now(); playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; playBtn.setAttribute('aria-label', playBtn.textContent); };
+seek.oninput = () => go(+seek.value);
+$('theme').onclick = () => { const d = document.documentElement; d.dataset.theme = (d.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; };
+
+go(base);
+(function frame() {
+  let pos = now(); if (pos > DURATION) { go(0); pos = 0; }
+  if (pos !== last) {
+    last = pos;
+    const a = activeIndex(lines, pos);
+    if (a !== active) setActive(a, Math.abs(a - active) > 3);
+    if (recs[active]) paint(recs[active], pos);
+    seek.value = pos; clock.textContent = fmt(pos);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

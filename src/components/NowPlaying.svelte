@@ -2,6 +2,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import { np } from '../lib/np.js';
   import { lyrics, activeIndex } from '../lib/lrc.js';
+  import Lyrics from './Lyrics.svelte';
   import { palette, vivid } from '../lib/palette.js';
   import { kit } from '../lib/asciify.js';
 
@@ -46,7 +47,6 @@
   let note = $state('');
   let active = $state(-1);
   let snap = $state(true);
-  let sy = $state(0);
   let resizes = $state(0);
   let snapT;
   function snapNow() { snap = true; clearTimeout(snapT); snapT = setTimeout(() => (snap = false), 80); }
@@ -63,14 +63,6 @@
       snapNow(); lines = r.lines; note = r.note ?? ''; active = activeIndex(lines, untrack(() => pos));
     })();
     return () => { gone = true; };
-  });
-
-  let lyricsEl = $state(null), panelEl = $state(null);
-  // one shared offset moves every line, so lines can be staggered by their distance from the active one
-  $effect(() => {
-    active; lines; view; resizes;
-    const first = lyricsEl?.children[Math.max(active, 0)];
-    if (first && panelEl) sy = panelEl.clientHeight * 0.28 - first.offsetTop;
   });
 
   // ---- mobile views: player <-> lyrics, the art glides between its two sizes (FLIP, transform only) ----
@@ -237,17 +229,7 @@
       </div>
     </section>
     <section class="lyricsview" aria-label="Lyrics">
-      <div class="panel" bind:this={panelEl}>
-        <div class="lyrics" class:snap style:--sy="{sy}px" bind:this={lyricsEl}>
-          {#if lines.length}
-            {#each lines as l, i}
-              <p class:on={i === active} class:near={active >= 0 && Math.abs(i - active) === 1} style:transition-delay="{snap ? 0 : Math.min(Math.abs(i - active), 4) * 15}ms">{#if i === active && l.words}{@const cw = l.words.findLastIndex(w => pos >= w.t)}{#each l.words as w, j}<span class:sung={j <= cw} class:now={j === cw}>{w.text}</span>{/each}{:else}{l.text || '♪'}{/if}</p>
-            {/each}
-          {:else if note}
-            <p class="note">{note}</p>
-          {/if}
-        </div>
-      </div>
+      <Lyrics {lines} {note} {active} {pos} {snap} {view} {resizes} />
     </section>
   {/if}
 </main>
@@ -267,17 +249,17 @@
   .scrim { background: var(--bg); opacity: .4; }
   .wait { visibility: hidden; }
 
-  /* background: flat blurred circles drifting on transform only, in the art's colours */
+  /* background: flat blurred circles drifting on transform only, in the art's colours mixed into the page background so light and dark both stay readable */
   .bg { overflow: hidden; filter: blur(64px); }
   .layer { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms ease-out; }
   .layer.on { opacity: 1; }
   .layer.off { visibility: hidden; } .layer.off i { animation-play-state: paused; }
   .layer i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: .9; will-change: transform; }
-  .layer i:nth-child(1) { background: var(--c1, var(--violet)); left: -22vmax; top: -20vmax; animation: d1 15s ease-in-out infinite alternate; }
-  .layer i:nth-child(2) { background: var(--c2, var(--coral)); right: -26vmax; top: 2vmax; animation: d2 19s ease-in-out infinite alternate; }
-  .layer i:nth-child(3) { background: var(--c3, var(--iris)); left: -14vmax; bottom: -30vmax; animation: d3 17s ease-in-out infinite alternate; }
-  .layer i:nth-child(4) { background: var(--c4, var(--teal)); right: -18vmax; bottom: -28vmax; animation: d4 21s ease-in-out infinite alternate; }
-  .layer i:nth-child(5) { background: var(--c1, var(--violet)); left: 18vw; top: 12vh; width: 46vmax; height: 46vmax; animation: d5 13s ease-in-out infinite alternate; }
+  .layer i:nth-child(1) { background: color-mix(in oklab, var(--c1, var(--violet)) 62%, var(--bg)); left: -22vmax; top: -20vmax; animation: d1 15s ease-in-out infinite alternate; }
+  .layer i:nth-child(2) { background: color-mix(in oklab, var(--c2, var(--coral)) 62%, var(--bg)); right: -26vmax; top: 2vmax; animation: d2 19s ease-in-out infinite alternate; }
+  .layer i:nth-child(3) { background: color-mix(in oklab, var(--c3, var(--iris)) 62%, var(--bg)); left: -14vmax; bottom: -30vmax; animation: d3 17s ease-in-out infinite alternate; }
+  .layer i:nth-child(4) { background: color-mix(in oklab, var(--c4, var(--teal)) 62%, var(--bg)); right: -18vmax; bottom: -28vmax; animation: d4 21s ease-in-out infinite alternate; }
+  .layer i:nth-child(5) { background: color-mix(in oklab, var(--c1, var(--violet)) 62%, var(--bg)); left: 18vw; top: 12vh; width: 46vmax; height: 46vmax; animation: d5 13s ease-in-out infinite alternate; }
   @keyframes d1 { to { transform: translate3d(34vmax, 26vmax, 0) rotate(40deg) scale(1.2); } }
   @keyframes d2 { to { transform: translate3d(-36vmax, 22vmax, 0) rotate(-30deg) scale(.82); } }
   @keyframes d3 { to { transform: translate3d(32vmax, -28vmax, 0) rotate(25deg) scale(1.15); } }
@@ -293,7 +275,7 @@
   .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: 6px; } .eq.off { display: none; }
   .eq i { width: 2px; height: 12px; border-radius: 1px; background: var(--coral); transform-origin: bottom; animation: eq .9s ease-in-out infinite alternate; }
   .eq i:nth-child(2) { animation-duration: 1.15s; animation-delay: -.4s; } .eq i:nth-child(3) { animation-duration: .78s; animation-delay: -.2s; }
-  .sp { flex: none; margin-left: 2px; color: var(--muted); }
+  .sp { flex: none; margin-left: 2px; color: var(--spotify); }
   .ico { flex: none; margin-left: 6px; color: var(--muted); } .ico.ended { color: var(--teal); }
   @keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 
@@ -315,17 +297,6 @@
   .bar { position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--fg) 20%, transparent); }
   .bar i { position: absolute; inset: 0; background: var(--fg); border-radius: 2px; transform-origin: left; transform: scaleX(0); will-change: transform; }
   .times { display: flex; justify-content: space-between; font: 12px var(--mono); color: color-mix(in oklab, var(--fg) 58%, transparent); font-variant-numeric: tabular-nums; }
-  .panel { position: relative; height: min(72dvh, 680px); overflow: hidden; margin-inline: -20px; padding-inline: 20px; } /* the padding is room for the hopping word, which would be clipped at the edge */
-  .lyrics { position: relative; }
-  .lyrics p { transform: translateY(var(--sy, 0px)) scale(var(--s, .96)); transform-origin: left center; opacity: .28; font-size: clamp(26px, 3.1vw, 38px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; padding: .3em 0; overflow-wrap: anywhere;
-    transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); will-change: transform; }
-  .lyrics p.on { --s: 1; opacity: 1; } .lyrics p.near { opacity: .5; }
-  /* word-synced lines: words light up as they are sung */
-  .lyrics p.on span { display: inline-block; white-space: pre; transform-origin: 50% 85%; opacity: .4; transition: opacity 120ms var(--ease-out), transform 260ms cubic-bezier(.34, 1.56, .64, 1); }
-  .lyrics p.on span.sung { opacity: 1; }
-  .lyrics p.on span.now { transform: translateY(-.07em) scale(1.12); } /* the word being sung hops up with a little overshoot (the one place a spring curve is used) */
-  .lyrics.snap p { transition: none !important; }
-  .lyrics p.note { --s: 1; opacity: 1; font: 400 15px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); }
   .toggle { display: none; }
 
   /* nothing playing: one sad face on the plain theme background */
@@ -351,19 +322,17 @@
     .np[data-view=player] .lyricsview { display: none; }
     .np[data-view=lyrics] { grid-template-areas: "art meta" "lyr lyr" "prog prog"; grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; height: calc(100dvh - 56px); padding: 4px 24px 84px; row-gap: 12px; }
     .np[data-view=lyrics] .lyricsview { position: relative; min-height: 0; align-self: stretch; }
-    .np[data-view=lyrics] .panel { position: absolute; inset: 0; height: auto; }
+    .np[data-view=lyrics] .lyricsview :global(.panel) { position: absolute; inset: 0; height: auto; }
     .np[data-view=lyrics] .art-in { border-radius: 8px; box-shadow: none; animation: none; transform: none; }
     .np[data-view=lyrics] .meta h1 { font-size: 17px; } .np[data-view=lyrics] .artist { font-size: 15px; margin-top: 0; }
     .np[data-view=lyrics] .src { display: none; }
     .meta h1 { font-size: 22px; } .artist { font-size: 20px; }
-    .lyrics p { font-size: clamp(26px, 7.6vw, 32px); }
     .toggle { position: fixed; right: 20px; bottom: 20px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--fg) 12%, transparent); color: var(--fg); cursor: pointer; transition: transform 120ms var(--ease-out); }
     .toggle:active { transform: scale(.94); }
     .toggle.on { background: var(--fg); color: var(--bg); }
   }
   @media (prefers-reduced-motion: reduce) {
     .layer i, .eq i, .art-in, .emoji, .np :global(*) { animation: none !important; }
-    .lyrics p, .lyrics p span, .toggle, .layer { transition: none !important; }
-    .lyrics p.on span.now { transform: none; }
+    .toggle, .layer { transition: none !important; }
   }
 </style>
