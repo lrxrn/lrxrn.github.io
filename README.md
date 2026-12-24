@@ -37,7 +37,7 @@ Project rules:
 
 ### Resume
 
-Edit `src/data/resume.md`: it drives both `/resume` and the downloadable PDF. `### Title | Dates` puts the part after ` | ` on the right, `- ` makes a bullet, and `**bold**`, `*italic*` and `[links](https://...)` work. In the contact line, `:mail:`, `:map-pin:`, `:globe:`, `:linkedin:` and `:github:` draw Lucide icons (add more in `src/lib/resume.js`). Keep each paragraph or bullet on one line.
+Edit `src/data/resume.md`: it drives both `/resume` and the downloadable PDF. `### Title | Dates` puts the part after ` | ` on the right, `- ` makes a bullet, and `**bold**`, `*italic*` and `[links](https://...)` work. In the contact line, `:mail:`, `:map-pin:`, `:globe:`, `:linkedin:` and `:github:` draw Lucide icons (add more in `src/lib/resume.js`). Keep each paragraph or bullet on one line. Titles under `## Projects` are numbered automatically, in the order you put them.
 
 **Download PDF** builds the file in the visitor's browser from the page itself (`src/lib/resume-pdf.js`): real text in reading order, so applicant tracking systems can read it. Its fonts and spacing are the `styles` table in that file. It is named after the page title in `resume/index.html`. If it ever fails, the print dialog opens instead.
 

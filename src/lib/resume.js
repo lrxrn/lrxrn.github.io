@@ -25,14 +25,16 @@ const sides = s => {
 };
 
 export function render(md) {
-  let html = '', list = false;
+  let html = '', list = false, number = 0; // number counts the titles under "## Projects", 0 elsewhere
   for (const line of md.split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
     const item = line.startsWith('- ');
     if (item !== list) html += item ? '<ul>\n' : '</ul>\n';
     list = item;
     const [, hashes, text] = line.match(/^(#{1,4}) (.+)/) ?? [];
+    if (hashes === '##') number = text === 'Projects' ? 1 : 0;
+    const count = number && hashes === '###' ? `${number++}. ` : '';
     const tag = item ? 'li' : hashes ? `h${hashes.length}` : 'p';
-    html += `<${tag}>${item ? inline(line.slice(2)) : sides(text ?? line)}</${tag}>\n`;
+    html += `<${tag}>${item ? inline(line.slice(2)) : sides(count + (text ?? line))}</${tag}>\n`;
   }
   return list ? html + '</ul>\n' : html;
 }
