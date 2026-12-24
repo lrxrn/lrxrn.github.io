@@ -35,10 +35,16 @@ Project rules:
 - **Commit counts:** shown rounded down with a `+` (854 shows as `850+`). `npm run stats` refreshes `commits`, `share`, `contributors` and the top 3 `languages` for entries that have a `repo` (or a `langRepo` for languages only) (needs `gh` signed in).
 - **Hidden:** `hidden: true` removes a project everywhere.
 
+### Resume
+
+Edit `src/data/resume.md`: it drives both `/resume` and the downloadable PDF. `### Title | Dates` puts the part after ` | ` on the right, `- ` makes a bullet, and `**bold**`, `*italic*` and `[links](https://...)` work. In the contact line, `:mail:`, `:map-pin:`, `:globe:`, `:linkedin:` and `:github:` draw Lucide icons (add more in `src/lib/resume.js`). Keep each paragraph or bullet on one line.
+
+**Download PDF** builds the file in the visitor's browser from the page itself (`src/lib/resume-pdf.js`): real text in reading order, so applicant tracking systems can read it. Its fonts and spacing are the `styles` table in that file. It is named after the page title in `resume/index.html`. If it ever fails, the print dialog opens instead.
+
 ## How it is built
 
 ```
-index.html, 404.html      entries (meta, JSON-LD, noscript fallback) ; 404, privacy/index.html and np/index.html are extra Vite inputs
+index.html, 404.html      entries (meta, JSON-LD, noscript fallback) ; 404, privacy/index.html, np/index.html and resume/index.html are extra Vite inputs
 src/main.js               mounts App.svelte
 src/App.svelte            skip link, ocean, WAIU pill, status badge, then the sections
 src/sections/             Hero, Stack, Work, Experience, Education, Contact, Footer
@@ -48,6 +54,8 @@ src/lib/                  asciify.js (lazy loader), duration.js (+ test), monito
 src/styles/global.css     palette tokens, base, shared row/badge classes, glass, print
 src/notfound.js           404 page (asciify notFound field)
 src/np.js                 /np entry; src/components/NowPlaying.svelte is the page (Spotify via the waiu Worker, Lanyard fallback, lrclib lyrics). `npm run dev` then /np/?demo, ?demo=paused, ?demo=idle
+src/lib/resume.js         resume.md to HTML (+ test); used by vite.config.js for /resume
+src/lib/resume-pdf.js     the page to a PDF, in the browser (+ test)
 scripts/update-commits.mjs  npm run stats
 public/                   favicons, og.png, robots.txt, sitemap.xml, llms.txt
 privacy/index.html        privacy page (static; keep in sync with any analytics or third party)

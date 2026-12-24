@@ -1,0 +1,61 @@
+.pill { border: 0; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--violet); color: var(--on-violet); font-size: 15px; font-weight: 500; text-decoration: none; }
+.pill:hover { color: var(--on-violet); }
+.back { display: inline-flex; align-items: center; min-height: 44px; }
+.doc { display: block; padding-top: 72px; pointer-events: auto; }
+.doc::before { display: none; }
+.bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+.doc h1 { font-size: clamp(32px, 7vw, 44px); letter-spacing: -.03em; line-height: 1.1; font-weight: 600; margin-bottom: 8px; }
+.doc h1 ~ p { color: var(--muted); }
+.doc p:has(> .link) { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; font-size: 14px; }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+.link svg { flex: none; width: 16px; height: 16px; color: var(--violet); }
+@media (max-width: 640px) { .link, .link a { min-height: 44px; } .link a { display: inline-flex; align-items: center; } }
+.doc h2 { font-size: 20px; letter-spacing: -.01em; font-weight: 600; color: var(--violet); margin: 48px 0 12px; }
+.doc h2 ~ p + p { margin-top: 8px; }
+.doc h3 { font-size: 16px; font-weight: 600; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
+.doc h3 em { font-style: normal; font-weight: 400; color: var(--muted); }
+.doc ul { padding-left: 20px; margin-top: 8px; display: grid; gap: 6px; font-size: 15px; }
+.doc strong { color: var(--fg); font-weight: 500; }
+.doc :is(h3, h4, p):has(.side) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.doc .side { font: 13px/1.9 var(--mono); color: var(--muted); }
+/* roles as a timeline: the line is the left border, spacing is padding so it never breaks */
+.doc h4, .doc h4 + ul { margin: 0 0 0 5px; border-left: 1px solid var(--line); }
+.doc h4 { position: relative; padding: 24px 0 0 20px; font-size: 16px; font-weight: 500; }
+.doc h3 + h4 { margin-top: 16px; padding-top: 0; }
+.doc h4 + ul { padding: 8px 0 0 40px; }
+.doc h4::before { content: ""; position: absolute; left: -6px; top: 31px; width: 11px; height: 11px; border-radius: 50%; background: var(--violet); }
+.doc h3 + h4::before { top: 7px; }
+
+/* paper, for Ctrl+P and as the fallback for the Download PDF button (src/lib/resume-pdf.js). Colours come from the print tokens in global.css */
+@page { size: A4; margin: 10mm 13mm; background: #fff; } /* without this the PDF is transparent and looks dark in dark viewers */
+@media print {
+  html:root { color-scheme: light; background: #fff; } /* white even when printed from dark mode */
+  .bar { display: none; }
+  .doc { padding: 0; }
+  body { font: 9.1pt/1.28 "Liberation Serif", "Times New Roman", serif; } /* not Lexend: Chrome embeds variable fonts as Type 3, which some ATS cannot read */
+  .doc h1 { font-size: 20pt; font-weight: 700; letter-spacing: 0; margin-bottom: 0; }
+  .doc h1, .doc h1 + p { text-align: center; }
+  .doc p:has(> .link) { justify-content: center; gap: 0 12pt; margin-top: 2pt; font-size: 9.1pt; }
+  .link, .link a { min-height: 0; gap: 3pt; }
+  .doc .link svg { display: block !important; width: 8.5pt; height: 8.5pt; } /* global.css hides aria-hidden art in print */
+  .doc a::after { content: none !important; } /* the addresses that matter are already written out */
+  .doc h2 { font-size: 11.5pt; margin: 7pt 0 3pt; padding-bottom: 0; border-bottom: 1px solid var(--fg); }
+  .doc h2 ~ p + p { margin-top: 0; }
+  .doc h1 ~ p { color: var(--fg); }
+  .doc h3 { font-size: 9.5pt; margin-top: 4pt; padding: 0; border: 0; }
+  .doc h2 + h3 { margin-top: 0; }
+  .doc h3 em { font-style: italic; color: var(--fg); }
+  .doc ul { font-size: inherit; padding-left: 13pt; margin-top: 0; gap: 0; }
+  .doc strong { font-weight: 600; }
+  .doc .side { font: inherit; font-weight: 400; }
+  .doc h4, .doc h4 + ul { margin-left: 3pt; border-color: var(--muted); }
+  .doc h4 { font-size: 9.5pt; font-weight: 600; padding: 4pt 0 0 11pt; }
+  .doc h3 + h4 { margin-top: 4pt; padding-top: 0; }
+  .doc h4 + ul { padding: 0 0 0 24pt; }
+  /* the dot sits in the text flow: positioned text is written last in a PDF, so an ATS would read the role after its bullets */
+  .doc h4 { position: static; }
+  .doc h4::before { position: static; flex: none; align-self: center; width: 6pt; height: 6pt; margin: 0 -7.6pt 0 -14.4pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .doc h4 span:first-of-type { margin-right: auto; }
+  h2, h3, h4, h3 + p { break-after: avoid; }
+  li { break-inside: avoid; }
+}

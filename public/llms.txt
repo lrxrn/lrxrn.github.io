@@ -4,4 +4,5 @@
 
 - [GitHub](https://github.com/lrxrn): public projects
 - [LinkedIn](https://linkedin.com/in/meesum-ahmed): experience
+- [Resume](https://lrxrn.dev/resume/): education, experience, projects and skills
 - Contact: me@lrxrn.dev

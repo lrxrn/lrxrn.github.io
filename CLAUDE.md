@@ -5,13 +5,13 @@ Personal portfolio (Svelte 5 + Vite 6 + asciify-engine). Read `README.md` for th
 ## Commands
 
 - `npm run dev` / `npm run build` / `npm run preview`
-- `node src/lib/duration.test.js` after touching `src/lib/duration.js`; `node src/lib/np.test.js` after touching `src/lib/np.js` or `src/lib/lrc.js`
+- `node src/lib/duration.test.js` after touching `src/lib/duration.js`; `node src/lib/np.test.js` after touching `src/lib/np.js` or `src/lib/lrc.js`; `node src/lib/resume.test.js` after touching `src/lib/resume.js`; `node src/lib/resume-pdf.test.js` after touching `src/lib/resume-pdf.js`
 - `npm run build` must stay clean (no Svelte warnings) before finishing
 - `npm run stats -- --write` refreshes project commit counts (needs `gh`)
 
 ## Rules
 
-- **Content lives in `src/data/*.json`.** Add or change experience, education, stack and projects there, not in components. Experience dates are `YYYY-MM`; `end: null` means current.
+- **Content lives in `src/data/*.json`.** Add or change experience, education, stack and projects there, not in components. Experience dates are `YYYY-MM`; `end: null` means current. The resume (`/resume`, and the PDF built from that page in the browser) is `src/data/resume.md`; keep its roles and dates in line with `experience.json`.
 - **No CSS framework.** Scoped CSS in components, shared classes (`.row`, `.badge`, `.reveal`) and tokens in `src/styles/global.css`. Use the tokens (`--violet`, `--coral`, `--iris`, `--teal`, `--bg`, `--fg`, `--muted`, `--line`); no new hex values in components except brand colours in `stack.json`.
 - **Flat colours only**, no gradients. Violet is primary, coral marks "current". Both themes must work (`data-theme` on `<html>`).
 - **Minimal.** The owner likes minimal. Prototype visual changes in `prototype/` and get approval before porting. Do not add sections, effects or dependencies unasked.
@@ -49,4 +49,4 @@ Site URL is `https://lrxrn.dev`. Canonical, OG, JSON-LD, `public/sitemap.xml`, `
 
 ## Privacy
 
-`privacy/index.html` is the privacy page (static HTML, styled by `src/privacy.js`). It describes the self-hosted Rustrak at `debug.lrxrn.dev` (project 6): page views from its Web Traffic script in the three HTML entries, errors and 20% performance from `src/lib/monitoring.js`, and the optional feedback form; 90 day retention. A Cloudflare request header rule sets `Forwarded: for=0.0.0.0` on `/api/6/envelope/` so stored reports carry no visitor IP. **If you add analytics, a cookie, a form or any new third party, update that page first** (name the tool, say what it collects) and keep it cookieless so no consent banner is needed.
+`privacy/index.html` is the privacy page (static HTML, styled by `src/privacy.js`). It describes the self-hosted Rustrak at `debug.lrxrn.dev` (project 6): page views from its Web Traffic script in the HTML entries (all but `prototype/`), errors and 20% performance from `src/lib/monitoring.js`, and the optional feedback form; 90 day retention. A Cloudflare request header rule sets `Forwarded: for=0.0.0.0` on `/api/6/envelope/` so stored reports carry no visitor IP. **If you add analytics, a cookie, a form or any new third party, update that page first** (name the tool, say what it collects) and keep it cookieless so no consent banner is needed.

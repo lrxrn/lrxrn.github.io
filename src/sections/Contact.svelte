@@ -28,6 +28,7 @@
   <div class="actions">
     <a class="btn" href="mailto:{email}" bind:this={btn}>{shown}</a>
     <button class="copy" type="button" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+    <a class="copy" href="/resume/">Resume</a>
     <span class="sr" aria-live="polite">{copied ? 'Email copied' : ''}</span>
   </div>
   <p class="elsewhere">
@@ -43,7 +44,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .btn { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--violet); color: var(--on-violet); font-weight: 600; font-size: 15px; text-decoration: none; overflow-wrap: anywhere; transition: transform 120ms var(--ease-out); }
   .btn:hover { color: var(--on-violet); } .btn:active, .copy:active { transform: scale(.97); }
-  .copy { min-height: 48px; min-width: 88px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: 500 15px var(--sans); cursor: pointer; transition: transform 120ms var(--ease-out), border-color 120ms ease; }
+  .copy { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 48px; min-width: 88px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: 500 15px var(--sans); cursor: pointer; transition: transform 120ms var(--ease-out), border-color 120ms ease; }
   .copy:hover { border-color: var(--violet); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .elsewhere { margin-top: 24px; font-size: 15px; color: var(--muted); }
