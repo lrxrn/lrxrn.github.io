@@ -35,6 +35,10 @@ Project rules:
 - **Commit counts:** shown rounded down with a `+` (854 shows as `850+`). `npm run stats` refreshes `commits`, `share`, `contributors` and the top 3 `languages` for entries that have a `repo` (or a `langRepo` for languages only) (needs `gh` signed in).
 - **Hidden:** `hidden: true` removes a project everywhere.
 
+### Profile cards
+
+The Discord and GitHub cards in Contact are the `profiles` list in `src/sections/Contact.svelte`. Their pictures are 96px copies in `public/avatars/`, so replace the file when you change an avatar.
+
 ### Resume
 
 Edit `src/data/resume.md`: it drives both `/resume` and the downloadable PDF. `### Title | Dates` puts the part after ` | ` on the right, `- ` makes a bullet, and `**bold**`, `*italic*` and `[links](https://...)` work. In the contact line, `:mail:`, `:map-pin:`, `:globe:`, `:linkedin:` and `:github:` draw Lucide icons (add more in `src/lib/resume.js`). Keep each paragraph or bullet on one line. Titles under `## Projects` are numbered automatically, in the order you put them.

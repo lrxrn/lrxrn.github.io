@@ -123,4 +123,4 @@ Cambridge IGCSE, Male', Maldives, 2021
 
 ## Languages
 
-English
+English, Dhivehi
